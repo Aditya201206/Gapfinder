@@ -4,7 +4,6 @@ import { useTheme, useMaxHeight, useWidgetSDK } from '@nitrostack/widgets';
 import { Lightbulb, Users, Target, HelpCircle, Tag, CheckCircle2 } from 'lucide-react';
 import { z } from 'zod';
 
-export const dynamic = 'force-dynamic';
 
 interface UnderstandIdeaOutput {
     category: string;
@@ -35,13 +34,13 @@ export default function IdeaSummaryWidget() {
 
     // Access tool output
     const data = getToolOutput<any>();
+    if (data?.error) return <p role="alert">{String(data.error)}</p>;
 
     // Validate and extract response defensively
     let validatedData: any = null;
     let validationError: string | null = null;
 
     if (data) {
-        console.log('[STAGE 6: Widget input received (getToolOutput)]:\n', JSON.stringify(data, null, 2));
 
         let parsedData = data;
 
@@ -79,7 +78,6 @@ export default function IdeaSummaryWidget() {
             break;
         }
 
-        console.log('[STAGE 7: Widget Zod validation input]:\n', JSON.stringify(parsedData, null, 2));
 
         const parseResult = UnderstandIdeaOutputSchema.safeParse(parsedData || {});
         if (parseResult.success) {

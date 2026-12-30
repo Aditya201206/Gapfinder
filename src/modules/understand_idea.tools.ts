@@ -1,4 +1,4 @@
-import { ToolDecorator as Tool, Widget, ExecutionContext, Injectable } from '@nitrostack/core';
+import { ToolDecorator as Tool, Widget, Injectable } from '@nitrostack/core';
 import { IdeaService } from '../services/idea.service.js';
 import { UnderstandIdeaInputSchema } from '../types/idea.types.js';
 
@@ -15,40 +15,30 @@ export class UnderstandIdeaTools {
 
     @Tool({
         name: 'understand_idea',
-        description: 'Analyze a raw product or startup idea to identify industry category, core problem, target segment, value proposition, and competitor search keywords.',
+        description:
+            'Analyze a raw product or startup idea to identify industry category, core problem, target segment, value proposition, and competitor search keywords.',
         inputSchema: UnderstandIdeaInputSchema,
     })
     @Widget(ideaSummaryWidget('idea-summary'))
-    async understandIdea(args: any, ctx: ExecutionContext) {
-        const startTime = Date.now();
-        ctx.logger.info('[Tool: understand_idea] Execution Started', { input: JSON.stringify(args) });
-        
-        try {
-            const parseResult = UnderstandIdeaInputSchema.safeParse(args);
-            const input = parseResult.success ? parseResult.data : { idea: typeof args === 'string' ? args : (args?.idea || 'New Idea') };
-
-            const result = await this.ideaService.understand(input);
-            const duration = Date.now() - startTime;
-            
-            ctx.logger.info('[Tool: understand_idea] Execution Completed', { 
-                category: result.category,
-                durationMs: duration 
-            });
-            
-            return result;
-        } catch (error: any) {
-            const duration = Date.now() - startTime;
-            const errorMsg = error instanceof Error ? error.message : String(error);
-            ctx.logger.error('[Tool: understand_idea] Execution Failed', { error: errorMsg, durationMs: duration });
-
+    async understandIdea(args: unknown) {
+        const parsed = UnderstandIdeaInputSchema.safeParse(args);
+        if (!parsed.success) {
             return {
-                category: args?.industry || 'Technology SaaS',
-                coreProblem: args?.idea || 'Core problem analysis',
-                targetAudience: args?.targetAudience || 'Target Users',
-                valueProposition: `Solution for ${args?.idea || 'this domain'}.`,
-                keywords: ['AI platform', 'SaaS platform', 'automation tool'],
-                status: 'error',
-                error: errorMsg
+                status: 'failed',
+                success: false,
+                error:
+                    'Invalid input. Check ' +
+                    parsed.error.issues.map((issue) => issue.path.join('.')).join(', '),
+            };
+        }
+        try {
+            const input = parsed.data;
+            return await this.ideaService.understand(input);
+        } catch (err) {
+            return {
+                status: 'failed',
+                success: false,
+                error: err instanceof Error ? err.message : 'Research failed.',
             };
         }
     }

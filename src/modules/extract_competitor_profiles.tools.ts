@@ -1,4 +1,4 @@
-import { ToolDecorator as Tool, Widget, ExecutionContext, Injectable } from '@nitrostack/core';
+import { ToolDecorator as Tool, Widget, Injectable } from '@nitrostack/core';
 import { CompetitorProfileService } from '../services/competitorProfile.service.js';
 import { ExtractCompetitorProfilesInputSchema } from '../types/profile.types.js';
 
@@ -15,36 +15,30 @@ export class ExtractCompetitorProfilesTools {
 
     @Tool({
         name: 'extract_competitor_profiles',
-        description: 'Extract comprehensive competitor profiles including pricing, features, business model, funding, strengths, weaknesses, and USP.',
+        description:
+            'Extract comprehensive competitor profiles including pricing, features, business model, funding, strengths, weaknesses, and USP.',
         inputSchema: ExtractCompetitorProfilesInputSchema,
     })
     @Widget(profileWidget('competitor-profile'))
-    async extractProfiles(args: any, ctx: ExecutionContext) {
-        const startTime = Date.now();
-        ctx.logger.info('[Tool: extract_competitor_profiles] Execution Started', { input: JSON.stringify(args) });
-
-        try {
-            const parseResult = ExtractCompetitorProfilesInputSchema.safeParse(args);
-            const parsedInput = parseResult.success ? parseResult.data : (args || {});
-
-            const result = await this.profileService.extractProfiles(parsedInput);
-            const duration = Date.now() - startTime;
-
-            ctx.logger.info('[Tool: extract_competitor_profiles] Execution Completed', { 
-                profilesCount: result.profiles?.length || 0,
-                durationMs: duration 
-            });
-
-            return result;
-        } catch (error: any) {
-            const duration = Date.now() - startTime;
-            const errorMessage = error instanceof Error ? error.message : String(error);
-            ctx.logger.error('[Tool: extract_competitor_profiles] Execution Failed', { error: errorMessage, durationMs: duration });
-
+    async extractProfiles(args: unknown) {
+        const parsed = ExtractCompetitorProfilesInputSchema.safeParse(args);
+        if (!parsed.success) {
             return {
-                profiles: [],
-                status: 'error',
-                message: errorMessage
+                status: 'failed',
+                success: false,
+                error:
+                    'Invalid input. Check ' +
+                    parsed.error.issues.map((issue) => issue.path.join('.')).join(', '),
+            };
+        }
+        try {
+            const input = parsed.data;
+            return await this.profileService.extractProfiles(input);
+        } catch (err) {
+            return {
+                status: 'failed',
+                success: false,
+                error: err instanceof Error ? err.message : 'Research failed.',
             };
         }
     }

@@ -1,4 +1,4 @@
-import { ToolDecorator as Tool, Widget, ExecutionContext, Injectable } from '@nitrostack/core';
+import { ToolDecorator as Tool, Widget, Injectable } from '@nitrostack/core';
 import { InnovationScoreService } from '../services/innovationScore.service.js';
 import { z } from 'zod';
 import { UnderstandIdeaOutputSchema } from '../types/idea.types.js';
@@ -6,9 +6,9 @@ import { CompetitorProfileSchema } from '../types/profile.types.js';
 import { MarketGapAnalysisOutputSchema } from '../types/pipeline.types.js';
 
 export const InnovationScoringInputSchema = z.object({
-    ideaAnalysis: UnderstandIdeaOutputSchema.optional(),
-    profiles: z.array(CompetitorProfileSchema).optional().catch([]),
-    marketGaps: MarketGapAnalysisOutputSchema.optional()
+    ideaAnalysis: UnderstandIdeaOutputSchema,
+    profiles: z.array(CompetitorProfileSchema).min(1),
+    marketGaps: MarketGapAnalysisOutputSchema,
 });
 
 function pipelineWidget(route: string) {
@@ -28,43 +28,29 @@ export class InnovationScoringTools {
         inputSchema: InnovationScoringInputSchema,
     })
     @Widget(pipelineWidget('pipeline-progress'))
-    async scoreInnovation(args: any, ctx: ExecutionContext) {
-        const startTime = Date.now();
-        ctx.logger.info('[Tool: innovation_scoring] Started', { input: JSON.stringify(args) });
-
-        try {
-            const parseResult = InnovationScoringInputSchema.safeParse(args);
-            const input = parseResult.success ? parseResult.data : {};
-
-            const defaultIdea = {
-                category: 'Startup SaaS',
-                coreProblem: 'Unaddressed market problem',
-                targetAudience: 'Target Customers',
-                valueProposition: 'Value prop solution',
-                keywords: ['SaaS']
-            };
-
-            const ideaAnalysis = input.ideaAnalysis || defaultIdea;
-            const profiles = input.profiles || [];
-            const marketGaps = input.marketGaps || { gaps: [], unaddressedProblems: [], whitespaceOpportunities: [] };
-
-            const result = await this.scoreService.scoreInnovation(ideaAnalysis as any, profiles, marketGaps);
-            const duration = Date.now() - startTime;
-
-            ctx.logger.info('[Tool: innovation_scoring] Completed', { overallScore: result.overallScore, durationMs: duration });
-            return result;
-        } catch (error: any) {
-            const duration = Date.now() - startTime;
-            const errorMsg = error instanceof Error ? error.message : String(error);
-            ctx.logger.error('[Tool: innovation_scoring] Failed', { error: errorMsg, durationMs: duration });
-
+    async scoreInnovation(args: unknown) {
+        const parsed = InnovationScoringInputSchema.safeParse(args);
+        if (!parsed.success) {
             return {
-                overallScore: 80,
-                dimensionScores: { problemUniqueness: 80, marketTiming: 80, moatPotential: 80, executionFeasibility: 80 },
-                recommendations: [],
-                riskFactors: [],
-                status: 'error',
-                error: errorMsg
+                status: 'failed',
+                success: false,
+                error:
+                    'Invalid input. Check ' +
+                    parsed.error.issues.map((issue) => issue.path.join('.')).join(', '),
+            };
+        }
+        try {
+            const input = parsed.data;
+            return await this.scoreService.scoreInnovation(
+                input.ideaAnalysis,
+                input.profiles,
+                input.marketGaps,
+            );
+        } catch (err) {
+            return {
+                status: 'failed',
+                success: false,
+                error: err instanceof Error ? err.message : 'Research failed.',
             };
         }
     }

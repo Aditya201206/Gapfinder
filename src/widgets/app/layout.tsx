@@ -1,18 +1,14 @@
 'use client';
-
+import { usePathname } from 'next/navigation';
 import { WidgetLayout } from '@nitrostack/widgets';
 import 'mapbox-gl/dist/mapbox-gl.css';
+import './style.css';
 
-export default function RootLayout({
-    children,
-}: {
-    children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+    const path = usePathname();
     return (
         <html lang="en">
-            <body style={{ margin: 0, padding: 0, fontFamily: 'system-ui, sans-serif' }}>
-                <WidgetLayout>{children}</WidgetLayout>
-            </body>
+            <body>{path === '/' ? children : <WidgetLayout>{children}</WidgetLayout>}</body>
         </html>
     );
 }

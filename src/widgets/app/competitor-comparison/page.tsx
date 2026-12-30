@@ -5,7 +5,6 @@ import { Trophy, CheckCircle, XCircle, Star, Layers, BarChart3, Users, Zap } fro
 import { z } from 'zod';
 import { useState } from 'react';
 
-export const dynamic = 'force-dynamic';
 
 const TopCompetitorBadgeSchema = z.object({
     name: z.string().optional().catch('Competitor'),
@@ -21,7 +20,7 @@ const ComparisonTableRowSchema = z.object({
 
 const FeatureMatrixItemSchema = z.object({
     name: z.string().optional().catch('Company'),
-    pricing: z.string().optional().catch('Freemium'),
+    pricing: z.string().optional().catch('Unknown'),
     targetAudience: z.string().optional().catch('General'),
     strengthsCount: z.number().optional().catch(0),
     weaknessesCount: z.number().optional().catch(0)
@@ -44,6 +43,7 @@ export default function CompetitorComparisonWidget() {
     const [activeTab, setActiveTab] = useState<'matrix' | 'features'>('matrix');
 
     const rawData = getToolOutput<any>();
+    if (rawData?.error) return <p role="alert">{String(rawData.error)}</p>;
 
     let parsedPayload: any = null;
 
@@ -254,7 +254,7 @@ export default function CompetitorComparisonWidget() {
                                     background: idx === 0 ? '#fef3c7' : '#e0e7ff',
                                     color: idx === 0 ? '#b45309' : '#3730a3'
                                 }}>
-                                    🏆 {comp.badge || 'Competitor'}
+                                    {comp.badge || 'Competitor'}
                                 </span>
                             </div>
                             <h3 style={{ margin: '0 0 6px 0', fontSize: '15px', fontWeight: 700 }}>{comp.name}</h3>

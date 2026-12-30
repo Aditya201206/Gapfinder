@@ -1,7 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  transpilePackages: ['nitrostack'],
+  experimental: { cpus: 2 },
+  transpilePackages: ["@nitrostack/widgets"],
   
   // Static export for production builds
   ...(process.env.NODE_ENV === 'production' && {

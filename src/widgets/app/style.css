@@ -1,0 +1,358 @@
+body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+}
+.gf {
+    --ink: #172e36;
+    --muted: #536973;
+    --paper: white;
+    --line: #dbe4e4;
+    --accent: #006c61;
+    --tint: #e3f6ef;
+    color: var(--ink);
+    font:
+        16px/1.55 system-ui,
+        sans-serif;
+    overflow-wrap: anywhere;
+}
+.night .gf {
+    --ink: #f1f6fa;
+    --muted: #bacdd3;
+    --paper: #14242e;
+    --line: #365361;
+    --accent: #81dec1;
+    --tint: #163830;
+}
+.gf * {
+    box-sizing: border-box;
+}
+.gf h1,
+.gf h2,
+.gf h3,
+.gf p {
+    margin: 0 0 12px;
+}
+.gf p,
+.gf small,
+.gf li {
+    color: var(--muted);
+}
+.gf h1 {
+    font-size: clamp(27px, 4vw, 42px);
+    line-height: 1.14;
+    letter-spacing: -0.045em;
+}
+.gf h2 {
+    font-size: 21px;
+    letter-spacing: -0.025em;
+}
+.gf h3 {
+    font-size: 17px;
+    margin-top: 16px;
+}
+.gf small {
+    display: block;
+    font-size: 13px;
+}
+.gf button,
+.gf textarea,
+.gf input {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--paper);
+    font: inherit;
+    color: var(--ink);
+}
+.gf button {
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+}
+.gf button:hover:not(:disabled),
+.gf button.selected {
+    background: var(--tint);
+    color: var(--accent);
+}
+.gf button:disabled {
+    opacity: 0.52;
+    cursor: default;
+}
+.gf button.primary {
+    background: var(--accent);
+    color: white;
+}
+.gf :focus-visible {
+    outline: 3px solid #27af99;
+    outline-offset: 2px;
+}
+.gf.dashboard {
+    display: grid;
+    grid-template-columns: 270px minmax(0, 1fr);
+    background: #f3f6f5;
+    min-height: 100vh;
+}
+.gf nav {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    padding: 30px 20px;
+    background: white;
+    border-right: 1px solid var(--line);
+}
+.gf .brand,
+.gf .actions,
+.gf .bar,
+.gf .filters {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.gf .brand {
+    font-weight: 780;
+    font-size: 23px;
+    letter-spacing: -0.05em;
+    color: var(--accent);
+}
+.gf .filters {
+    border-bottom: 1px solid var(--line);
+}
+.gf .filters button {
+    border: 0;
+    border-radius: 0;
+}
+.gf [aria-pressed='true'] {
+    color: var(--accent);
+    box-shadow: inset 0 -2px var(--accent);
+}
+.gf .entries {
+    font-size: 14px;
+    max-height: 60vh;
+    overflow: auto;
+    flex: 1;
+}
+.gf .entries button {
+    align-items: start;
+    width: 100%;
+    text-align: left;
+    flex-direction: column;
+    gap: 5px;
+    border: none;
+    margin-bottom: 6px;
+}
+.gf .entries small {
+    font-weight: 400;
+    font-size: 12px;
+}
+.gf .workspace {
+    width: min(100%, 1020px);
+    padding: clamp(18px, 4vw, 64px);
+    margin: 0 auto;
+    min-width: 0;
+}
+.gf form,
+.gf.report {
+    background: var(--paper);
+    padding: clamp(20px, 4vw, 46px);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    box-shadow: 0 12px 40px #183d3806;
+}
+.gf form {
+    margin-top: 6vh;
+}
+.gf .eyebrow {
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 750;
+    letter-spacing: 0.13em;
+    margin-bottom: 14px;
+}
+.gf label {
+    display: block;
+    font-weight: 650;
+    font-size: 14px;
+    margin-top: 22px;
+}
+.gf input,
+.gf textarea {
+    display: block;
+    padding: 13px;
+    width: 100%;
+    margin-top: 8px;
+    font-weight: 400;
+    font-size: 16px;
+}
+.gf textarea {
+    min-height: 126px;
+    resize: vertical;
+}
+.gf .fields,
+.gf .scale {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.gf .scale {
+    grid-template-columns: 1fr 1fr;
+    font-size: 14px;
+    margin: 16px 0;
+}
+.gf .actions {
+    margin: 26px 0 14px;
+}
+.gf .toolbar {
+    margin-top: 0;
+}
+.gf .original {
+    font-size: 14px;
+}
+.gf [role='alert'],
+.gf .running {
+    padding: 16px;
+    border-radius: 10px;
+    margin-bottom: 16px;
+    background: #fff3df;
+    color: #843611;
+}
+.gf .running {
+    background: var(--tint);
+    color: var(--accent);
+}
+.gf section,
+.gf details,
+.gf .profile {
+    border-top: 1px solid var(--line);
+    padding-top: 20px;
+    margin-top: 22px;
+}
+.gf summary {
+    cursor: pointer;
+}
+.gf .bar {
+    justify-content: space-between;
+}
+.gf .score {
+    font-size: 28px;
+    color: var(--accent);
+}
+.gf .score small {
+    display: inline;
+}
+.gf progress {
+    display: block;
+    width: 100%;
+    height: 10px;
+    accent-color: var(--accent);
+    margin-top: 6px;
+}
+.gf .gap,
+.gf blockquote {
+    padding: 16px 20px;
+    background: var(--tint);
+    border-radius: 12px;
+    margin: 14px 0;
+}
+.gf .gap h3 {
+    margin-top: 0;
+}
+.gf a {
+    color: var(--accent);
+}
+.gf blockquote p {
+    font-size: 14px;
+    margin: 6px 0;
+}
+.gf .scroll {
+    overflow-x: auto;
+}
+.gf table {
+    border-collapse: collapse;
+    font-size: 14px;
+    text-align: left;
+    width: 100%;
+}
+.gf th,
+.gf td {
+    padding: 12px;
+    vertical-align: top;
+    border: 1px solid var(--line);
+    min-width: 115px;
+}
+.gf th {
+    background: var(--tint);
+}
+@media (max-width: 800px) {
+    .gf.dashboard {
+        display: block;
+    }
+    .gf nav {
+        padding: 16px;
+        gap: 12px;
+        display: grid;
+        grid-template-columns: 1fr auto;
+    }
+    .gf nav .filters,
+    .gf .entries,
+    .gf nav > small {
+        grid-column: 1/-1;
+    }
+    .gf .entries {
+        max-height: 105px;
+    }
+    .gf form {
+        margin: 0;
+    }
+    .gf .fields,
+    .gf .scale {
+        grid-template-columns: 1fr;
+        gap: 4px;
+    }
+}
+@media print {
+    .gf.dashboard {
+        display: block;
+        background: white;
+    }
+    .gf nav,
+    .gf .toolbar,
+    .gf details,
+    .gf [role='alert'],
+    .gf .running {
+        display: none;
+    }
+    .gf.report,
+    .gf .workspace {
+        border: none;
+        padding: 0;
+        box-shadow: none;
+        width: 100%;
+        font-size: 11pt;
+    }
+    .gf .scroll {
+        overflow: visible;
+    }
+    .gf table {
+        table-layout: fixed;
+        font-size: 9pt;
+    }
+    .gf th,
+    .gf td {
+        min-width: 0;
+        padding: 5px;
+    }
+    .gf h2,
+    .gf h3 {
+        break-after: avoid;
+    }
+    .gf tr,
+    .gf blockquote,
+    .gf .gap {
+        break-inside: avoid;
+    }
+}

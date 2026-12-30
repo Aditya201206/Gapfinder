@@ -5,7 +5,6 @@ import { ExternalLink, CheckCircle, AlertTriangle, ShieldCheck, DollarSign, Brie
 import { z } from 'zod';
 import { useState } from 'react';
 
-export const dynamic = 'force-dynamic';
 
 const CompetitorProfileSchema = z.object({
     name: z.string().optional().catch('Unknown Competitor'),
@@ -13,10 +12,10 @@ const CompetitorProfileSchema = z.object({
     overview: z.string().optional().catch(''),
     problemSolved: z.string().optional().catch(''),
     targetCustomers: z.string().optional().catch(''),
-    pricingModel: z.string().optional().catch('Freemium / Paid Tier'),
+    pricingModel: z.string().optional().catch('Unknown'),
     keyFeatures: z.array(z.string()).optional().catch([]),
     techStack: z.array(z.string()).optional().catch([]),
-    businessModel: z.string().optional().catch('B2B SaaS'),
+    businessModel: z.string().optional().catch('Unknown'),
     funding: z.string().optional().catch('Undisclosed'),
     strengths: z.array(z.string()).optional().catch([]),
     weaknesses: z.array(z.string()).optional().catch([]),
@@ -36,6 +35,7 @@ export default function CompetitorProfileWidget() {
     const [expandedCard, setExpandedCard] = useState<string | null>(null);
 
     const rawData = getToolOutput<any>();
+    if (rawData?.error) return <p role="alert">{String(rawData.error)}</p>;
 
     let parsedPayload: any = null;
     let errorMessage: string | null = null;
@@ -194,7 +194,7 @@ export default function CompetitorProfileWidget() {
                                             {companyName.charAt(0)}
                                         </div>
                                         <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700 }}>{companyName}</h3>
-                                        {prof.website && (
+                                        {prof.website && /^https?:\/\//i.test(prof.website) && (
                                             <a 
                                                 href={prof.website} 
                                                 target="_blank" 

@@ -1,6 +1,10 @@
 import { Injectable } from '@nitrostack/core';
 import { GeminiService } from './gemini.service.js';
-import { UnderstandIdeaInput, UnderstandIdeaOutput, UnderstandIdeaOutputSchema } from '../types/idea.types.js';
+import {
+    UnderstandIdeaInput,
+    UnderstandIdeaOutput,
+    UnderstandIdeaOutputSchema,
+} from '../types/idea.types.js';
 
 @Injectable({ deps: [GeminiService] })
 export class IdeaService {
@@ -12,9 +16,8 @@ export class IdeaService {
         if (input.geography) constraints.push(`Geography Focus: ${input.geography}`);
         if (input.targetAudience) constraints.push(`Target Audience Segment: ${input.targetAudience}`);
 
-        const constraintsText = constraints.length > 0
-            ? `\nFocus Constraints:\n${constraints.join('\n')}`
-            : '';
+        const constraintsText =
+            constraints.length > 0 ? `\nFocus Constraints:\n${constraints.join('\n')}` : '';
 
         const prompt = `You are an expert startup advisor and product strategist. Analyze the following product/startup idea and break it down into a structured form.
         
@@ -31,20 +34,6 @@ Tasks:
 
 Return the response strictly adhering to the requested JSON schema.`;
 
-        try {
-            return await this.geminiService.generateStructuredOutput(
-                prompt,
-                UnderstandIdeaOutputSchema
-            );
-        } catch (error: any) {
-            console.warn('[IdeaService] Gemini API limit or quota error. Returning structured idea analysis fallback.', error.message);
-            return {
-                category: input.industry || 'Technology & Software',
-                coreProblem: input.idea || 'Users struggle with manual tasks in this domain.',
-                targetAudience: input.targetAudience || 'Target Users and Professionals',
-                valueProposition: `A dedicated solution for ${input.idea || 'this domain'}.`,
-                keywords: ['startups', 'software', 'platform', 'app']
-            };
-        }
+        return this.geminiService.generateStructuredOutput(prompt, UnderstandIdeaOutputSchema);
     }
 }

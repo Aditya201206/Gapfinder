@@ -4,7 +4,6 @@ import { useTheme, useMaxHeight, useWidgetSDK } from '@nitrostack/widgets';
 import { Globe, ExternalLink, Trophy, AlertCircle, Sparkles, CheckCircle2 } from 'lucide-react';
 import { z } from 'zod';
 
-export const dynamic = 'force-dynamic';
 
 interface Competitor {
     name: string;
@@ -36,11 +35,7 @@ export default function CompetitorListWidget() {
 
     // Access tool output
     const data = getToolOutput<any>();
-
-    // Log the complete tool response before rendering
-    if (data) {
-        console.log('Complete tool response received in competitor-list widget:', JSON.stringify(data, null, 2));
-    }
+    if (data?.error) return <p role="alert">{String(data.error)}</p>;
 
     // Normalize and unwrap tool output data
     let status: string | undefined = undefined;
@@ -340,6 +335,7 @@ export default function CompetitorListWidget() {
     };
 
     const handleVisitWebsite = (url: string) => {
+        if (!/^https?:\/\//i.test(url)) return;
         if (openExternal) {
             openExternal(url);
         } else {
