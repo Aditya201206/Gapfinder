@@ -18,7 +18,7 @@ export class GeminiService {
         for (let attempt = 0; ; attempt++) {
             try {
                 const result = await ai.models.generateContent({
-                    model: process.env.GEMINI_MODEL || 'gemini-3.6-flash',
+                    model: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
                     contents: prompt,
                     config: {
                         systemInstruction:

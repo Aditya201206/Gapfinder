@@ -33,7 +33,7 @@ Use the files in the current Git checkout. The older ZIP in the repository is a 
 | --- | --- |
 | GEMINI_API_KEY | [Google AI Studio](https://aistudio.google.com/apikey) for analysis |
 | TAVILY_API_KEY | [Tavily](https://app.tavily.com/) for web searches |
-| GEMINI_MODEL | Optional model override. Defaults to gemini-3.6-flash. Choose a model with structured JSON support. |
+| GEMINI_MODEL | Optional model override. Defaults to gemini-3.5-flash-lite. Choose a model with structured JSON support. |
 | GAPFINDER_PORT | Optional local port. Defaults to 4173. |
 
 Keep keys private. Never add them to Git or frontend code. Live runs send research inputs and search excerpts to Gemini and queries to Tavily. Both providers may charge for usage. The dashboard listens on the local computer only. Do not expose this no-login server to the public internet.
